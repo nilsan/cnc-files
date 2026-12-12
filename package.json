@@ -1,6 +1,6 @@
 {
   "name": "cnc-files",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A folder of CNC jobs on the web: name, preview and download for each file",
   "license": "MPL-2.0",
   "repository": {

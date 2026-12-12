@@ -41,7 +41,9 @@ export function authFromEnv(env: Record<string, string | undefined>): AuthConfig
     }
     return null;
   }
-  const hash = Buffer.from(hashB64, "base64").toString("utf8");
+  // trim: a hash saved with `echo` ends in a newline, and Bun then rejects the
+  // whole hash as InvalidEncoding (0.2.0's first deploy: every login a 500)
+  const hash = Buffer.from(hashB64, "base64").toString("utf8").trim();
   if (!hash.startsWith("$")) throw new AuthConfigError("CNC_FILES_PASSWORD_HASH_B64 does not decode to a password hash");
   let secret = env.CNC_FILES_SESSION_SECRET ?? "";
   if (secret.length < 32) {

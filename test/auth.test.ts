@@ -118,6 +118,17 @@ describe("configuration", () => {
     expect(() => authFromEnv(env)).toThrow(/SESSION_SECRET/);
     expect(authFromEnv({ ...env, CNC_FILES_SESSION_SECRET: SECRET })!.hash).toBe("$2a$04$abc");
   });
+  test("a hash saved with a trailing newline still works", async () => {
+    const hash = await Bun.password.hash("pw", { algorithm: "bcrypt", cost: 4 });
+    const a = authFromEnv({ CNC_FILES_USER: "cnc", CNC_FILES_PASSWORD_HASH_B64: b64(`${hash}\n`) })!;
+    expect(a.hash).toBe(hash);
+    expect(await Bun.password.verify("pw", a.hash)).toBe(true);
+  });
+  test("an unreadable hash is a failed login, not a crash", async () => {
+    const h = makeHandler(dir, { user: "cnc", hash: "$2a$04$broken", secret: SECRET });
+    const r = await h(new Request("http://x/login", { method: "POST", body: new URLSearchParams({ username: "cnc", password: "x" }) }));
+    expect(r.status).toBe(401);
+  });
   test("the hash must decode to a hash", () => {
     expect(() => authFromEnv({ CNC_FILES_USER: "cnc", CNC_FILES_PASSWORD_HASH_B64: b64("plain") })).toThrow();
   });

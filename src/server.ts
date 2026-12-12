@@ -99,7 +99,15 @@ export function makeHandler(dir: string, auth: AuthConfig | null = null, now: ()
           user = String(form.get("username") ?? "");
           password = String(form.get("password") ?? "");
         } catch { /* empty or malformed body: a failed login */ }
-        const ok = user === auth.user && password !== "" && (await Bun.password.verify(password, auth.hash));
+        let ok = false;
+        if (user === auth.user && password !== "") {
+          try {
+            ok = await Bun.password.verify(password, auth.hash);
+          } catch (e) {
+            // a hash Bun cannot read: nobody gets in, and the log says why
+            console.error(`cnc-files: password check failed: ${(e as Error).message}`);
+          }
+        }
         if (!ok) {
           limiter.fail(client, now());
           return new Response(loginPage("Wrong user name or password."), { status: 401, headers: HTML });
