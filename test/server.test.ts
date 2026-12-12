@@ -37,6 +37,20 @@ describe("listing", () => {
     expect(html).toContain("<li>first</li>");
     expect(html).not.toContain("notes.txt");
   });
+
+  test("each card has its download button right under the preview", async () => {
+    const html = await (await get("/")).text();
+    const card = html.slice(html.indexOf("<article>"), html.indexOf("</article>"));
+    const img = card.indexOf('<img src="p/');
+    const dl = card.indexOf('class="button download"');
+    expect(img).toBeGreaterThan(0);
+    expect(dl).toBeGreaterThan(img);
+    expect(dl).toBeLessThan(card.indexOf("<h2>"));
+  });
+
+  test("without a login configured there is no log-out button", async () => {
+    expect(await (await get("/")).text()).not.toContain("Log out");
+  });
 });
 
 describe("files", () => {

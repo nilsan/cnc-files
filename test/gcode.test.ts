@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parseGcode } from "../src/gcode.ts";
+import { COLOURS, parseGcode } from "../src/gcode.ts";
 
 describe("parseGcode", () => {
   test("bounds and depth come from cutting moves, not rapids", () => {
@@ -64,7 +64,7 @@ describe("parseGcode", () => {
     const many = parseGcode(`G0 X0 Y0 Z0\n${[-1, -2, -3, -4, -5].map(layer).join("")}`).svg;
     const count = (s: string) => (s.match(/M/g) ?? []).length;
     expect(count(many)).toBe(count(one));
-    expect(many).toContain("#6b1f0b"); // the deepest colour
+    expect(many).toContain(COLOURS.at(-1)!); // the deepest colour
   });
 
   test("a file with no cuts still gives an svg", () => {

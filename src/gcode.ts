@@ -7,7 +7,7 @@
  * is megabytes of SVG for a tablet. So every segment is snapped to a grid
  * (GRID cells across the job) and duplicates are dropped, keeping the deepest
  * Z for each: the layers collapse into one drawing and the colour still shows
- * how deep each part goes.
+ * how deep each part goes. Drawn for a dark page: deeper is brighter.
  *
  * Also read: the Makera `;@MKR|` header (stock box, tools, time, material) and
  * the `( ... )` comment lines near the top, which is where knob_pocket and
@@ -177,9 +177,13 @@ function arc(segs: Seg[], x0: number, y0: number, z0: number, x1: number, y1: nu
   }
 }
 
-/** Shallow to deep. Moves at or above Z0 (air, or a cut from above the top) are grey. */
-const COLOURS = ["#f6c48b", "#f0a050", "#e07b2a", "#c4561a", "#9a3412", "#6b1f0b"];
-const AIR = "#b8bcc4";
+/** Shallow to deep, dim to bright on the dark page. Moves at or above Z0 are grey. */
+export const COLOURS = ["#6b2f12", "#8f3f14", "#b8531a", "#e07b2a", "#f4a259", "#ffd8a8"];
+const AIR = "#4b525c";
+const BG = "#0d1117";
+const STOCK_FILL = "#1c2330";
+const STOCK_LINE = "#4b5563";
+const ORIGIN = "#58a6ff";
 
 function bucket(z: number, zMin: number): number {
   if (z >= -1e-6 || zMin >= 0) return -1;
@@ -192,7 +196,7 @@ function render(segs: Seg[], bounds: Box | null, zMin: number | null, stock: Box
     ? { x0: Math.min(bounds.x0, stock.x0), y0: Math.min(bounds.y0, stock.y0), x1: Math.max(bounds.x1, stock.x1), y1: Math.max(bounds.y1, stock.y1) }
     : bounds ?? stock;
   if (!view) {
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40"><text x="50" y="24" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#888">no cutting moves</text></svg>';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40"><rect width="100" height="40" fill="${BG}"/><text x="50" y="24" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#8b949e">no cutting moves</text></svg>`;
   }
   const span = Math.max(view.x1 - view.x0, view.y1 - view.y0, 1e-6);
   const k = GRID / span;
@@ -215,14 +219,14 @@ function render(segs: Seg[], bounds: Box | null, zMin: number | null, stock: Box
   const pad = 8;
   const out = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${W + 2 * pad} ${H + 2 * pad}">`,
-    `<rect x="${-pad}" y="${-pad}" width="${W + 2 * pad}" height="${H + 2 * pad}" fill="#fff"/>`,
+    `<rect x="${-pad}" y="${-pad}" width="${W + 2 * pad}" height="${H + 2 * pad}" fill="${BG}"/>`,
   ];
   if (stock) {
-    out.push(`<rect x="${qx(stock.x0)}" y="${qy(stock.y1)}" width="${qx(stock.x1) - qx(stock.x0)}" height="${qy(stock.y0) - qy(stock.y1)}" fill="#eef0f3" stroke="#9aa1ab" stroke-width="1.5"/>`);
+    out.push(`<rect x="${qx(stock.x0)}" y="${qy(stock.y1)}" width="${qx(stock.x1) - qx(stock.x0)}" height="${qy(stock.y0) - qy(stock.y1)}" fill="${STOCK_FILL}" stroke="${STOCK_LINE}" stroke-width="1.5"/>`);
   }
   // the work origin
   if (0 >= view.x0 && 0 <= view.x1 && 0 >= view.y0 && 0 <= view.y1) {
-    out.push(`<circle cx="${qx(0)}" cy="${qy(0)}" r="5" fill="none" stroke="#2563eb" stroke-width="2"/>`);
+    out.push(`<circle cx="${qx(0)}" cy="${qy(0)}" r="6" fill="none" stroke="${ORIGIN}" stroke-width="2.5"/>`);
   }
   paths.forEach((p, idx) => {
     if (!p.length) return;

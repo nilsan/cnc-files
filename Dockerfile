@@ -10,9 +10,12 @@ RUN bun install --frozen-lockfile --production
 
 COPY src/ ./src/
 
+# The image refuses to start without a configured login (src/auth.ts), so a
+# missing setting means "down", never "open to anyone".
 ENV HOST=0.0.0.0 \
     PORT=3119 \
-    FILES_DIR=/files
+    FILES_DIR=/files \
+    CNC_FILES_AUTH=required
 
 USER bun
 EXPOSE 3119

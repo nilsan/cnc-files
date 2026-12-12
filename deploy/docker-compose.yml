@@ -18,6 +18,14 @@ services:
     # tini as PID 1 forwards Docker's SIGTERM, so the server stops at once
     # (it also handles SIGTERM itself; this is the safety net).
     init: true
+    # The login (src/auth.ts). Values live in the Komodo stack's environment,
+    # never in this repo: the user name, the bcrypt hash of the password as
+    # base64 (a bcrypt hash is full of `$`, which compose would interpolate)
+    # and the session-signing secret.
+    environment:
+      CNC_FILES_USER: ${CNC_FILES_USER}
+      CNC_FILES_PASSWORD_HASH_B64: ${CNC_FILES_PASSWORD_HASH_B64}
+      CNC_FILES_SESSION_SECRET: ${CNC_FILES_SESSION_SECRET}
     volumes:
       - /home/nilsan/cnc:/files:ro
     expose:
