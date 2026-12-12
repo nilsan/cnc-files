@@ -1,0 +1,30 @@
+---
+# bf.nottseter.no/cnc/ on bf. Pulls the image built by
+# .github/workflows/build.yml; never builds on the host. Komodo polls the
+# registry and redeploys when :latest changes (the tag is written out, not
+# ${VAR}: Komodo compares the image string unexpanded). Joins the mett
+# project's network so its Caddy can reach it by name; the site block lives
+# in mett-deploy/docker/Caddyfile.
+#
+# Jobs go in /home/nilsan/cnc on the host (scp), mounted read-only.
+name: cnc-files
+
+services:
+  cncfiles:
+    image: ghcr.io/nilsan/cnc-files:latest
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+    # tini as PID 1 forwards Docker's SIGTERM, so the server stops at once
+    # (it also handles SIGTERM itself; this is the safety net).
+    init: true
+    volumes:
+      - /home/nilsan/cnc:/files:ro
+    expose:
+      - "3119"
+    networks:
+      - docker_default
+
+networks:
+  docker_default:
+    external: true

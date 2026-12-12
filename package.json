@@ -1,0 +1,23 @@
+{
+  "name": "cnc-files",
+  "version": "0.1.0",
+  "description": "A folder of CNC jobs on the web: name, preview and download for each file",
+  "license": "MPL-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nilsan/cnc-files.git"
+  },
+  "private": true,
+  "type": "module",
+  "module": "src/server.ts",
+  "scripts": {
+    "start": "bun run src/server.ts",
+    "dev": "FILES_DIR=./files bun --watch src/server.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5"
+  }
+}
